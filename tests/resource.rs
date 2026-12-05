@@ -105,6 +105,7 @@ fn resource_entity_reference_is_remapped() {
 }
 
 #[derive(Resource, Reflect)]
+#[component(map_entities)]
 #[reflect(Resource, MapEntities)]
 struct EntityReference2(Entity);
 
