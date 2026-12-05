@@ -39,11 +39,16 @@ impl FromWorld for FooBar {
     }
 }
 
+#[derive(Resource, Reflect, MapEntities)]
+#[reflect(Resource, MapEntities)]
+struct EntityReference(#[entities] Entity);
+
 fn app() -> App {
     let mut app = App::new();
     app.register_type::<Foo>()
         .register_type::<FooBar>()
         .register_type::<Bar>()
+        .register_type::<EntityReference>()
         .add_plugins((MinimalPlugins, AssetPlugin::default()));
     app
 }
@@ -64,9 +69,12 @@ fn main() {
                     bar: FooBar(bar),
                     save: Save,
                 });
+                commands.insert_resource(EntityReference(bar));
 
                 // Save
-                commands.trigger_save(SaveWorld::default_into_file(SAVE_PATH));
+                commands.trigger_save(
+                    SaveWorld::default_into_file(SAVE_PATH).include_resource::<EntityReference>(),
+                );
 
                 bar
             })
@@ -103,6 +111,7 @@ fn main() {
         assert_eq!(world.query::<&Foo>().single(world).unwrap().0, 42);
         assert_eq!(world.query::<&FooBar>().single(world).unwrap().0, bar);
         assert!(world.entity(bar).contains::<Save>());
+        assert_eq!(world.resource::<EntityReference>().0, bar);
 
         fs::remove_file(SAVE_PATH).unwrap();
     }
