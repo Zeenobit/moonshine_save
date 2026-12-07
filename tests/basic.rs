@@ -34,9 +34,15 @@ struct Bar;
 #[reflect(Component, MapEntities)]
 struct FooBar(#[entities] Entity);
 
-#[derive(Component, MapEntities, Reflect)]
-#[reflect(Component, MapEntities)]
+#[derive(Component, Reflect)]
+#[reflect(Component)]
 struct FooBar2(FooBar);
+
+impl MapEntities for FooBar2 {
+    fn map_entities<M: EntityMapper>(&mut self, entity_mapper: &mut M) {
+        self.0.map_entities(entity_mapper);
+    }
+}
 
 impl FromWorld for FooBar {
     fn from_world(_: &mut World) -> Self {
