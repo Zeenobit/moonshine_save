@@ -10,6 +10,7 @@ const SAVE_PATH: &str = "test_basic.ron";
 struct FooBundle {
     foo: Foo,
     bar: FooBar,
+    bar2: FooBar2,
     save: Save,
 }
 
@@ -33,6 +34,10 @@ struct Bar;
 #[reflect(Component, MapEntities)]
 struct FooBar(#[entities] Entity);
 
+#[derive(Component, MapEntities, Reflect)]
+#[reflect(Component, MapEntities)]
+struct FooBar2(FooBar);
+
 impl FromWorld for FooBar {
     fn from_world(_: &mut World) -> Self {
         Self(Entity::PLACEHOLDER)
@@ -43,6 +48,7 @@ fn app() -> App {
     let mut app = App::new();
     app.register_type::<Foo>()
         .register_type::<FooBar>()
+        .register_type::<FooBar2>()
         .register_type::<Bar>()
         .add_plugins((MinimalPlugins, AssetPlugin::default()));
     app
@@ -62,6 +68,7 @@ fn main() {
                 commands.spawn(FooBundle {
                     foo: Foo(42),
                     bar: FooBar(bar),
+                    bar2: FooBar2(FooBar(bar)),
                     save: Save,
                 });
 
@@ -76,6 +83,7 @@ fn main() {
         let world = app.world_mut();
         assert_eq!(world.query::<&Foo>().single(world).unwrap().0, 42);
         assert_eq!(world.query::<&FooBar>().single(world).unwrap().0, bar);
+        assert_eq!(world.query::<&FooBar2>().single(world).unwrap().0 .0, bar);
         assert!(world.entity(bar).contains::<Save>());
 
         // Ensure file was written to disk
@@ -102,6 +110,7 @@ fn main() {
 
         assert_eq!(world.query::<&Foo>().single(world).unwrap().0, 42);
         assert_eq!(world.query::<&FooBar>().single(world).unwrap().0, bar);
+        assert_eq!(world.query::<&FooBar2>().single(world).unwrap().0 .0, bar);
         assert!(world.entity(bar).contains::<Save>());
 
         fs::remove_file(SAVE_PATH).unwrap();
