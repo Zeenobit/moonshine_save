@@ -41,10 +41,8 @@ pub struct MyComponent;
 fn main() {
     let mut app = App::new();
 
-    // Register saved components:
-    app.register_type::<MyComponent>()
-        // Register default save/load observers:
-        .add_observer(save_on_default_event)
+    // Register default save/load observers:
+    app.add_observer(save_on_default_event)
         .add_observer(load_on_default_event);
 
     /* ... */
@@ -167,7 +165,7 @@ Using [`Save`] as a requirement ensures it is inserted automatically during the 
 Note that `Save` marks the *whole* entity for saving. So you do **NOT** need it on *every* saved component.
 
 
-Register your saved component/resource types and add a save event observer:
+Add a save event observer:
 ```rust
 use bevy::prelude::*;
 use moonshine_save::prelude::*;
@@ -177,8 +175,7 @@ use moonshine_save::prelude::*;
 struct Level(u32);
 
 let mut app = App::new();
-app.register_type::<Level>()
-    .add_observer(save_on_default_event);
+app.add_observer(save_on_default_event);
 ```
 
 [`save_on_default_event`] is a default observer which saves all entities marked with [`Save`] component when a [`SaveWorld`] event is triggered.
@@ -233,7 +230,7 @@ use moonshine_save::prelude::*;
 
 #[derive(Component, MapEntities, Reflect)]
 #[reflect(Component, MapEntities)] // <-- Derive and reflect MapEntities
-struct PlayerWeapon(Entity);
+struct PlayerWeapon(#[entities] Entity); // Remember to specify your entity field!
 ```
 
 Register your saved component/resource types and add a load event observer:

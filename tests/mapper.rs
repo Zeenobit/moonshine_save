@@ -49,9 +49,7 @@ impl Secret for u32 {
 
 fn app() -> App {
     let mut app = App::new();
-    app.register_type::<Bar>()
-        .register_type::<SerializedFoo>()
-        .add_plugins((MinimalPlugins, AssetPlugin::default()));
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()));
     app
 }
 

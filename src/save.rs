@@ -472,7 +472,7 @@ mod tests {
 
     fn app() -> App {
         let mut app = App::new();
-        app.add_plugins(MinimalPlugins).register_type::<Foo>();
+        app.add_plugins(MinimalPlugins);
         app
     }
 
@@ -529,8 +529,7 @@ mod tests {
         struct Bar;
 
         let mut app = app();
-        app.register_type::<Bar>()
-            .add_observer(save_on_default_event);
+        app.add_observer(save_on_default_event);
 
         let _ = app.world_mut().run_system_once(|mut commands: Commands| {
             commands.insert_resource(Bar);
@@ -584,8 +583,7 @@ mod tests {
         struct Baz(u32); // Serializable
 
         let mut app = app();
-        app.register_type::<Baz>()
-            .add_observer(save_on_default_event);
+        app.add_observer(save_on_default_event);
 
         let entity = app
             .world_mut()

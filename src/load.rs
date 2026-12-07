@@ -435,8 +435,7 @@ mod tests {
     fn app() -> App {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
-            .add_plugins(AssetPlugin::default())
-            .register_type::<Foo>();
+            .add_plugins(AssetPlugin::default());
         app
     }
 
