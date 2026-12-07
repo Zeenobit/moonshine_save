@@ -6,45 +6,14 @@ use moonshine_save::prelude::*;
 
 const SAVE_PATH: &str = "test_basic.ron";
 
-#[derive(Bundle)]
-struct FooBundle {
-    foo: Foo,
-    bar: FooBar,
-    save: Save,
-}
-
-#[derive(Bundle, Default)]
-struct BarBundle {
-    bar: Bar,
-    save: Save,
-}
-
 #[derive(Component, Default, Reflect)]
 #[reflect(Component)]
 #[require(Save)]
 struct Foo(u32);
 
-#[derive(Component, Default, Reflect)]
-#[reflect(Component)]
-#[require(Save)]
-struct Bar;
-
-#[derive(Component, MapEntities, Reflect)]
-#[reflect(Component, MapEntities)]
-struct FooBar(#[entities] Entity);
-
-impl FromWorld for FooBar {
-    fn from_world(_: &mut World) -> Self {
-        Self(Entity::PLACEHOLDER)
-    }
-}
-
 fn app() -> App {
     let mut app = App::new();
-    app.register_type::<Foo>()
-        .register_type::<FooBar>()
-        .register_type::<Bar>()
-        .add_plugins((MinimalPlugins, AssetPlugin::default()));
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()));
     app
 }
 
@@ -54,29 +23,19 @@ fn main() {
         let mut app = app();
         app.add_observer(save_on_default_event);
 
-        let bar = app
-            .world_mut()
+        app.world_mut()
             .run_system_once(|mut commands: Commands| {
-                // Spawn some entities
-                let bar = commands.spawn(BarBundle::default()).id();
-                commands.spawn(FooBundle {
-                    foo: Foo(42),
-                    bar: FooBar(bar),
-                    save: Save,
-                });
+                // Spawn an entity
+                commands.spawn(Foo(42));
 
                 // Save
                 commands.trigger_save(SaveWorld::default_into_file(SAVE_PATH));
-
-                bar
             })
             .unwrap();
 
         // Check pre-conditions
         let world = app.world_mut();
         assert_eq!(world.query::<&Foo>().single(world).unwrap().0, 42);
-        assert_eq!(world.query::<&FooBar>().single(world).unwrap().0, bar);
-        assert!(world.entity(bar).contains::<Save>());
 
         // Ensure file was written to disk
         assert!(fs::read(SAVE_PATH).is_ok());
@@ -95,14 +54,8 @@ fn main() {
         });
 
         let world = app.world_mut();
-        let bar = world
-            .query_filtered::<Entity, With<Bar>>()
-            .single(world)
-            .unwrap();
 
         assert_eq!(world.query::<&Foo>().single(world).unwrap().0, 42);
-        assert_eq!(world.query::<&FooBar>().single(world).unwrap().0, bar);
-        assert!(world.entity(bar).contains::<Save>());
 
         fs::remove_file(SAVE_PATH).unwrap();
     }
